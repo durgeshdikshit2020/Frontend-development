@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Coding Career Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1a1e2a;
+    --border: #252a38;
+    --accent: #e8ff5a;
+    --accent2: #5affda;
+    --accent3: #ff6b6b;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --phase1: #e8ff5a;
+    --phase2: #5affda;
+    --phase3: #b47dff;
+    --phase4: #ff9f5a;
+  }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+    background-image: 
+      radial-gradient(ellipse 60% 40% at 80% 10%, rgba(232,255,90,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 10% 80%, rgba(90,255,218,0.04) 0%, transparent 60%);
+  }
+
+  .container { max-width: 860px; margin: 0 auto; }
+
+  header {
+    margin-bottom: 3rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 2rem;
+  }
+
+  .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--text);
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 300;
+  }
+
+  /* Progress bar */
+  .progress-wrapper {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .progress-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .progress-text strong { color: var(--accent); font-size: 1.1rem; }
+
+  .progress-bar-bg {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.5s ease;
+  }
+
+  /* Phase */
+  .phase {
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .phase:hover { border-color: #353a4e; }
+  .phase.active { border-color: currentColor; }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    cursor: pointer;
+    background: var(--surface);
+    user-select: none;
+  }
+
+  .phase-header:hover { background: var(--surface2); }
+
+  .phase-number {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .phase-meta { flex: 1; }
+
+  .phase-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.2rem;
+  }
+
+  .phase-duration {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  .phase-toggle {
+    font-size: 1.2rem;
+    color: var(--muted);
+    transition: transform 0.25s;
+  }
+
+  .phase.open .phase-toggle { transform: rotate(180deg); }
+
+  .phase-progress-mini {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* Tasks */
+  .phase-body {
+    display: none;
+    padding: 0.5rem 1.5rem 1.5rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+
+  .phase.open .phase-body { display: block; }
+
+  .task-group-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 1.25rem 0 0.6rem;
+  }
+
+  .task {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding: 0.65rem 0.75rem;
+    margin-bottom: 0.35rem;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .task:hover { background: var(--surface2); border-color: var(--border); }
+  .task.done { opacity: 0.55; }
+
+  .task-check {
+    width: 18px; height: 18px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border);
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .task.done .task-check {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+
+  .task-check svg { display: none; }
+  .task.done .task-check svg { display: block; }
+
+  .task-text { flex: 1; }
+
+  .task-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+    transition: color 0.15s;
+  }
+
+  .task.done .task-name { text-decoration: line-through; }
+
+  .task-desc {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.73rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+    font-weight: 300;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-top: 0.3rem;
+    margin-right: 0.3rem;
+    font-weight: 400;
+  }
+
+  /* Colors per phase */
+  .p1 { color: var(--phase1); }
+  .p2 { color: var(--phase2); }
+  .p3 { color: var(--phase3); }
+  .p4 { color: var(--phase4); }
+
+  .phase[data-phase="1"] .phase-number { background: rgba(232,255,90,0.12); color: var(--phase1); }
+  .phase[data-phase="2"] .phase-number { background: rgba(90,255,218,0.12); color: var(--phase2); }
+  .phase[data-phase="3"] .phase-number { background: rgba(180,125,255,0.12); color: var(--phase3); }
+  .phase[data-phase="4"] .phase-number { background: rgba(255,159,90,0.12); color: var(--phase4); }
+
+  .phase[data-phase="1"].open { border-color: rgba(232,255,90,0.3); }
+  .phase[data-phase="2"].open { border-color: rgba(90,255,218,0.3); }
+  .phase[data-phase="3"].open { border-color: rgba(180,125,255,0.3); }
+  .phase[data-phase="4"].open { border-color: rgba(255,159,90,0.3); }
+
+  .tag-p1 { background: rgba(232,255,90,0.1); color: var(--phase1); }
+  .tag-p2 { background: rgba(90,255,218,0.1); color: var(--phase2); }
+  .tag-p3 { background: rgba(180,125,255,0.1); color: var(--phase3); }
+  .tag-p4 { background: rgba(255,159,90,0.1); color: var(--phase4); }
+  .tag-key { background: rgba(255,107,107,0.1); color: var(--accent3); }
+
+  .tip-box {
+    margin-top: 1.25rem;
+    padding: 0.85rem 1rem;
+    background: var(--surface2);
+    border-left: 3px solid currentColor;
+    border-radius: 0 8px 8px 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .tip-box strong { color: var(--text); }
+
+  footer {
+    margin-top: 3rem;
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .phase { animation: fadeIn 0.4s ease both; }
+  .phase:nth-child(1) { animation-delay: 0.05s; }
+  .phase:nth-child(2) { animation-delay: 0.1s; }
+  .phase:nth-child(3) { animation-delay: 0.15s; }
+  .phase:nth-child(4) { animation-delay: 0.2s; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="label">// your personal roadmap</div>
+    <h1>Code Your Way<br>Into a <span>New Career</span></h1>
+    <p class="subtitle">career-switcher path · ~9–12 months · web development focus</p>
+  </header>
+
+  <div class="progress-wrapper">
+    <div class="progress-text">
+      <strong id="done-count">0</strong> / <span id="total-count">0</span> tasks done
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-text" id="progress-pct">0%</div>
+  </div>
+
+  <div id="phases"></div>
+
+  <footer>click any task to mark it complete · progress saves in this session</footer>
+</div>
+
+<script>
+const data = [
+  {
+    id: 1,
+    title: "Build Your Foundation",
+    duration: "Months 1–2",
+    tip: "💡 Don't rush this phase. Fundamentals save you weeks of confusion later. Aim for 1–2 hrs/day consistently.",
+    groups: [
+      {
+        label: "Core HTML & CSS",
+        tasks: [
+          { name: "HTML structure & semantic tags", desc: "Learn headings, divs, links, images, forms", tags: ["beginner", "freeCodeCamp"] },
+          { name: "CSS basics — box model, flexbox, grid", desc: "Master layout before jumping to frameworks", tags: ["beginner", "css-tricks.com"] },
+          { name: "Build 3 static web pages from scratch", desc: "Portfolio page, a landing page, and a clone of a simple site", tags: ["project"] },
+        ]
+      },
+      {
+        label: "JavaScript Fundamentals",
+        tasks: [
+          { name: "Variables, functions, loops, conditionals", desc: "The core logic of every program", tags: ["beginner"] },
+          { name: "DOM manipulation", desc: "Make your HTML respond to clicks and events", tags: ["beginner"] },
+          { name: "Build a small interactive project", desc: "e.g. a to-do list, quiz app, or calculator", tags: ["project", "🔑 key milestone"] },
+        ]
+      }
+    ]
+  },
+  {
+    id: 2,
+    title: "Get Job-Ready with React",
+    duration: "Months 3–5",
+    tip: "💡 React is the most in-demand frontend skill. Companies want developers who can build UIs — this is where you become one.",
+    groups: [
+      {
+        label: "React Core",
+        tasks: [
+          { name: "Components, props, and state", desc: "The building blocks of every React app", tags: ["intermediate"] },
+          { name: "Hooks — useState, useEffect", desc: "Modern React's superpower", tags: ["intermediate"] },
+          { name: "React Router for multi-page apps", desc: "Navigation between views", tags: ["intermediate"] },
+        ]
+      },
+      {
+        label: "Build Real Projects",
+        tasks: [
+          { name: "Build a weather app using a public API", desc: "Fetching real data is a crucial skill", tags: ["project", "API"] },
+          { name: "Build a full CRUD app", desc: "Create, read, update, delete — e.g. a notes or task manager app", tags: ["project", "🔑 key milestone"] },
+          { name: "Push everything to GitHub", desc: "Employers look at your GitHub — keep it active", tags: ["career"] },
+        ]
+      }
+    ]
+  },
+  {
+    id: 3,
+    title: "Add Backend & Full-Stack Skills",
+    duration: "Months 6–8",
+    tip: "💡 Even junior roles often want some backend awareness. Node.js + a database is the most common combo to learn.",
+    groups: [
+      {
+        label: "Backend Basics",
+        tasks: [
+          { name: "Node.js and Express", desc: "Build a simple server and REST API", tags: ["intermediate"] },
+          { name: "SQL or MongoDB basics", desc: "Store and retrieve data — pick one and go deep", tags: ["intermediate"] },
+          { name: "Authentication fundamentals", desc: "User login/signup with JWT or sessions", tags: ["intermediate"] },
+        ]
+      },
+      {
+        label: "Full-Stack Project",
+        tasks: [
+          { name: "Build a full-stack app end-to-end", desc: "Frontend + backend + database. e.g. a job board, blog, or bookmarking tool", tags: ["project", "🔑 key milestone"] },
+          { name: "Deploy your app (Vercel, Render, Railway)", desc: "Live URL = instant credibility", tags: ["career", "deployment"] },
+        ]
+      }
+    ]
+  },
+  {
+    id: 4,
+    title: "Land the Job",
+    duration: "Months 9–12",
+    tip: "💡 Job hunting is a skill too. Treat it like a project: set weekly application targets, track your pipeline, and keep building.",
+    groups: [
+      {
+        label: "Portfolio & Presence",
+        tasks: [
+          { name: "Polish your portfolio site (3–5 projects)", desc: "Each project should have a live demo + GitHub link + short description", tags: ["career", "🔑 key milestone"] },
+          { name: "Optimize your LinkedIn", desc: "Add all skills, projects, and a strong headline like 'Frontend Developer'", tags: ["career"] },
+          { name: "Write a tailored dev resume", desc: "One page, skills section, project highlights, no filler", tags: ["career"] },
+        ]
+      },
+      {
+        label: "Interview Prep",
+        tasks: [
+          { name: "Practice 20+ algorithm problems on LeetCode", desc: "Focus on Easy + Medium — arrays, strings, hashmaps", tags: ["interviews"] },
+          { name: "Practice explaining your code out loud", desc: "Technical interviews test communication, not just code", tags: ["interviews"] },
+          { name: "Do 5+ mock interviews (Pramp, interviewing.io)", desc: "Real practice with real feedback", tags: ["interviews"] },
+        ]
+      },
+      {
+        label: "Apply & Iterate",
+        tasks: [
+          { name: "Apply to 10–15 roles per week", desc: "Mix of startups, mid-size companies, and agencies", tags: ["career"] },
+          { name: "Network in developer communities", desc: "Discord, local meetups, Twitter/X — jobs often come from people", tags: ["career"] },
+          { name: "Contribute to an open source project", desc: "Even small PRs show you can work in a real codebase", tags: ["career", "bonus"] },
+        ]
+      }
+    ]
+  }
+];
+
+const tagClass = { 1: "tag-p1", 2: "tag-p2", 3: "tag-p3", 4: "tag-p4" };
+const checkSVG = `<svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+let tasks = {};
+let totalCount = 0;
+
+const phasesEl = document.getElementById("phases");
+
+data.forEach(phase => {
+  const el = document.createElement("div");
+  el.className = "phase";
+  el.dataset.phase = phase.id;
+
+  let bodyHTML = "";
+  phase.groups.forEach(group => {
+    bodyHTML += `<div class="task-group-label">${group.label}</div>`;
+    group.tasks.forEach((task, ti) => {
+      const id = `t-${phase.id}-${ti}`;
+      tasks[id] = false;
+      totalCount++;
+      const tagsHTML = task.tags.map(t => {
+        const cls = t.includes("🔑") ? "tag tag-key" : `tag ${tagClass[phase.id] || "tag-p1"}`;
+        return `<span class="${cls}">${t}</span>`;
+      }).join("");
+      bodyHTML += `
+        <div class="task" id="${id}" onclick="toggleTask('${id}')">
+          <div class="task-check">${checkSVG}</div>
+          <div class="task-text">
+            <div class="task-name">${task.name}</div>
+            <div class="task-desc">${task.desc}</div>
+            <div>${tagsHTML}</div>
+          </div>
+        </div>`;
+    });
+  });
+
+  bodyHTML += `<div class="tip-box p${phase.id}">${phase.tip}</div>`;
+
+  el.innerHTML = `
+    <div class="phase-header" onclick="togglePhase(this.parentElement)">
+      <div class="phase-number">0${phase.id}</div>
+      <div class="phase-meta">
+        <div class="phase-title">${phase.title}</div>
+        <div class="phase-duration">${phase.duration}</div>
+      </div>
+      <div class="phase-progress-mini" id="mini-${phase.id}">0 done</div>
+      <div class="phase-toggle">↓</div>
+    </div>
+    <div class="phase-body">${bodyHTML}</div>
+  `;
+  phasesEl.appendChild(el);
+});
+
+document.getElementById("total-count").textContent = totalCount;
+
+// open first phase by default
+document.querySelector(".phase").classList.add("open");
+
+function togglePhase(el) {
+  el.classList.toggle("open");
+}
+
+function toggleTask(id) {
+  tasks[id] = !tasks[id];
+  const el = document.getElementById(id);
+  el.classList.toggle("done", tasks[id]);
+  updateProgress();
+}
+
+function updateProgress() {
+  const done = Object.values(tasks).filter(Boolean).length;
+  const pct = Math.round((done / totalCount) * 100);
+  document.getElementById("done-count").textContent = done;
+  document.getElementById("progress-fill").style.width = pct + "%";
+  document.getElementById("progress-pct").textContent = pct + "%";
+
+  // update per-phase mini counters
+  data.forEach(phase => {
+    let phaseDone = 0, phaseTotal = 0;
+    Object.keys(tasks).forEach(k => {
+      if (k.startsWith(`t-${phase.id}-`)) {
+        phaseTotal++;
+        if (tasks[k]) phaseDone++;
+      }
+    });
+    document.getElementById(`mini-${phase.id}`).textContent = `${phaseDone}/${phaseTotal} done`;
+  });
+}
+
+updateProgress();
+</script>
+</body>
+</html>
